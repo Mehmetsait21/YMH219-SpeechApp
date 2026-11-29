@@ -258,8 +258,7 @@
             // lblBilgi
             // 
             lblBilgi.Name = "lblBilgi";
-            lblBilgi.Text = "TTS: System.Speech   |   STT: Windows.Media.SpeechRecognition";
-            // 
+            lblBilgi.Text = "TTS: Windows.Media.SpeechSynthesis   |   STT: Windows.Media.SpeechRecognition";
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
