@@ -69,7 +69,10 @@ namespace SpeechApp
             {
                 okuyucu = new MetinOkuyucu();
                 okuyucu.DurumDegisti += () => UIGuncelle(DurumuGuncelle);
-                okuyucu.KelimeOkunuyor += (konum, uzunluk) => UIGuncelle(() => KelimeyiVurgula(konum, uzunluk));
+                okuyucu.HataOlustu += mesaj => UIGuncelle(() =>
+                    MessageBox.Show(mesaj, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error));
+                okuyucu.KelimeOkunuyor += (konum, uzunluk) =>
+                    UIGuncelle(() => KelimeyiVurgula(konum, uzunluk));
 
                 foreach (var ses in okuyucu.Sesler())
                     cmbSes.Items.Add(ses);
@@ -104,7 +107,7 @@ namespace SpeechApp
             }
         }
 
-        private void BtnOku_Click(object? sender, EventArgs e)
+        private async void BtnOku_Click(object? sender, EventArgs e)
         {
             if (okuyucu == null) return;
 
@@ -119,10 +122,11 @@ namespace SpeechApp
             try
             {
                 VurguyuTemizle();
-                okuyucu.Oku(metin);
+                await okuyucu.OkuAsync(metin);
             }
-            catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException)
+            catch (Exception ex)
             {
+                // WinRT hataları farklı türlerde gelebilir
                 MessageBox.Show("Metin okunamadı. Ses çıkış aygıtını kontrol edin.\n\n" + ex.Message,
                     "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -138,7 +142,7 @@ namespace SpeechApp
         // Okunan kelimeyi sarı ile işaretler
         private void KelimeyiVurgula(int konum, int uzunluk)
         {
-            if (konum < 0 || konum + uzunluk > rtbOkunacak.TextLength) return;
+            if (konum < 0 || uzunluk <= 0 || konum + uzunluk > rtbOkunacak.TextLength) return;
             VurguyuTemizle();
             rtbOkunacak.Select(konum, uzunluk);
             rtbOkunacak.SelectionBackColor = Color.Gold;
@@ -205,7 +209,7 @@ namespace SpeechApp
             }
             catch (Exception ex)
             {
-                // WinRT hataları farklı türlerde gelebilir; kullanıcıya anlaşılır mesaj göster
+                // WinRT hataları farklı türlerde gelebilir; anlaşılır mesaj göster
                 MessageBox.Show(SesTanima.HataAciklamasi(ex), "Konuşma tanıma hatası",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -277,7 +281,7 @@ namespace SpeechApp
             lblMikrofon.ForeColor = dinliyor ? Color.Firebrick : Color.DimGray;
 
             // Aktif işlem göstergesi
-            if (okuyor && dinliyor) { lblAktif.Text = "Aktif işlem: Metin okunuyor + Mikrofon dinleniyor"; lblAktif.ForeColor = Color.Purple; }
+            if (okuyor && dinliyor) { lblAktif.Text = "Aktif işlem: Okunuyor + Dinleniyor"; lblAktif.ForeColor = Color.Purple; }
             else if (okuyor) { lblAktif.Text = "Aktif işlem: ▶ Metin okunuyor"; lblAktif.ForeColor = Color.RoyalBlue; }
             else if (duraklatildi) { lblAktif.Text = "Aktif işlem: || Okuma duraklatıldı"; lblAktif.ForeColor = Color.DarkOrange; }
             else if (dinliyor) { lblAktif.Text = "Aktif işlem: ● Mikrofon dinleniyor"; lblAktif.ForeColor = Color.Firebrick; }
